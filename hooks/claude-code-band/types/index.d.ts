@@ -23,6 +23,19 @@ export type Session = Counts & {
   contextPercent: number | null
 }
 
+/** One subagent of the current task, as the band shows it. */
+export type Subagent = {
+  id: string
+  type: string
+  description: string
+  model: string | null
+  tokens: number
+  contextPercent: number | null
+  costUsd: number | null
+  state: 'running' | 'done' | 'failed' | 'stopped'
+  startTime: number
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'token-efficient-work-band': {
@@ -30,6 +43,7 @@ declare module 'claude-code' {
       session: Shaped<Session>
       isHidden: boolean
       isDetailed: boolean
+      subagents: Shaped<Subagent[]>
     }
   }
 }

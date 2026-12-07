@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { AgentInfo, EngineInterface, Register } from 'claude-code'
 
-import type { Counts, Session, Task } from '../types'
+import type { Counts, Session, Subagent, Task } from '../types'
 
 const PLUGIN = 'token-efficient-work-band'
 const COMMAND = 'tew-band'
@@ -26,6 +26,9 @@ const session = atom({ plugin: 'token-efficient-work-band', key: 'session' } as 
 })
 const isHidden = atom({ plugin: 'token-efficient-work-band', key: 'isHidden' } as const, false)
 const isDetailed = atom({ plugin: 'token-efficient-work-band', key: 'isDetailed' } as const, false)
+const subagents = atom({ plugin: 'token-efficient-work-band', key: 'subagents' } as const, [] as Subagent[], {
+  shape: 'subagents-1',
+})
 
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'NotebookEdit'])
 
@@ -62,6 +65,57 @@ export function duration(ms: number): string {
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`
 }
 
+const ENDED: Record<string, Subagent['state']> = { completed: 'done', failed: 'failed', killed: 'stopped' }
+
+export function modelName(model: string): string {
+  return model.replace(/^claude-/, '').replace(/-\d{8}$/, '')
+}
+
+function toSubagent(info: AgentInfo): Subagent {
+  const window = info.contextWindowSize
+  return {
+    id: info.id,
+    type: info.type,
+    description: info.description,
+    model: info.model ? modelName(info.model) : null,
+    tokens: info.tokenCount,
+    contextPercent: window ? Math.round((info.tokenCount / window) * 100) : null,
+    costUsd: info.cost?.usd ?? null,
+    state: ENDED[info.status] ?? 'running',
+    startTime: info.startTime,
+  }
+}
+
+export function subagentLine(agent: Subagent): string {
+  const description = agent.description.length > 40 ? `${agent.description.slice(0, 39)}…` : agent.description
+  const parts = [`↳ ${agent.type}`]
+  if (description && description !== agent.type) parts.push(description)
+  if (agent.model) parts.push(agent.model)
+  const share = agent.contextPercent === null ? '' : ` (${agent.contextPercent}%)`
+  parts.push(`ctx ${tokens(agent.tokens)}${share}`)
+  if (agent.costUsd !== null) parts.push(usd(agent.costUsd))
+  parts.push(agent.state)
+  return parts.join(' · ')
+}
+
+async function agentList($: EngineInterface): Promise<AgentInfo[]> {
+  // A host without an agent list keeps the band's other figures.
+  try {
+    return await $.agent.list()
+  } catch {
+    return []
+  }
+}
+
+// The task's subagents, running first, then the latest; `earlier` ended before the task began.
+async function refreshSubagents($: EngineInterface, earlier: Set<string>): Promise<void> {
+  const rows = (await agentList($))
+    .filter(info => info.kind === 'local_agent' && !earlier.has(info.id))
+    .map(toSubagent)
+    .sort((a, b) => Number(a.state !== 'running') - Number(b.state !== 'running') || b.startTime - a.startTime)
+  await update($, subagents, () => rows)
+}
+
 function reads(counts: Counts): string {
   const parts = [`${counts.reads} reads`]
   if (counts.wholeReads > 0) parts[0] += ` (${counts.wholeReads} whole)`
@@ -74,7 +128,8 @@ export const register: Register = on => {
   // What this task has read and edited, by path. A reload starts these over; the counts stay.
   let readPaths = new Set<string>()
   let editedPaths = new Set<string>()
-
+  // Subagents that had ended before this task began: the band shows only this task's.
+  let earlierAgents = new Set<string>()
 
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -102,6 +157,10 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     readPaths = new Set()
     editedPaths = new Set()
+    earlierAgents = new Set(
+      (await agentList($)).filter(info => ENDED[info.status] !== undefined).map(info => info.id),
+    )
+    await refreshSubagents($, earlierAgents)
     const usage = await $.session.usage()
     const startCostUsd = usage.cost?.usd ?? 0
     const fresh: Task = {
@@ -157,7 +216,20 @@ export const register: Register = on => {
         current?.isRunning ? { ...current, costUsd: costUsd - current.startCostUsd } : current,
       )
     }
+    await refreshSubagents($, earlierAgents)
     return next(e)
+  })
+
+  on('agent.spawn', async ($, e, next) => {
+    const spawned = await next(e)
+    await refreshSubagents($, earlierAgents)
+    return spawned
+  })
+
+  on('classic.SubagentStop', async ($, e, next) => {
+    const answer = await next(e)
+    await refreshSubagents($, earlierAgents)
+    return answer
   })
 
   on('turn.complete', async ($, e, next) => {
@@ -170,6 +242,7 @@ export const register: Register = on => {
         outputTokens: usage.output_tokens,
       })
     }
+    await refreshSubagents($, earlierAgents)
     if (e.agentId === undefined) {
       const final = (await $.session.usage()).cost?.usd
       if (final !== undefined) await update($, session, current => ({ ...current, costUsd: final }))
@@ -194,6 +267,11 @@ export const register: Register = on => {
     const total = await read($, session)
     const detailed = await read($, isDetailed)
     const { Box, Button, Text } = $.ui.resolve(e)
+    const agentRows = (await read($, subagents)).map(agent => (
+      <Text key={agent.id} dimColor>
+        {subagentLine(agent)}
+      </Text>
+    ))
     const elapsed = current.isRunning
       ? `running ${duration((await $.clock.now()) - current.startedAt)}`
       : duration(current.durationMs)
@@ -217,7 +295,7 @@ export const register: Register = on => {
     )
 
     if (!detailed) {
-      return (
+      const line = (
         <Box flexDirection="row" justifyContent="space-between">
           <Text dimColor>
             tew · task {usd(current.costUsd)} · {tokens(current.outputTokens)} out ·{' '}
@@ -225,6 +303,13 @@ export const register: Register = on => {
             {context}
           </Text>
           {buttons}
+        </Box>
+      )
+      if (agentRows.length === 0) return line
+      return (
+        <Box flexDirection="column">
+          {line}
+          {agentRows}
         </Box>
       )
     }
@@ -243,6 +328,7 @@ export const register: Register = on => {
           {cachedShare(total)}% cached), {tokens(total.outputTokens)} out · {reads(total)}
           {context}
         </Text>
+        {agentRows}
         {buttons}
       </Box>
     )

@@ -96,7 +96,8 @@ works alongside it.
   command has failed 3 times with no edit in between. Not installed by the scripts
   above; see [hooks/claude-code-fail-loop/README.md](hooks/claude-code-fail-loop/README.md).
 - `hooks/claude-code-band/` — an opt-in Claude Code band above the
-  prompt with the task's cost, tokens and repeated reads; see
+  prompt with the task's cost, tokens, repeated reads and a line per
+  subagent; see
   [hooks/claude-code-band/README.md](hooks/claude-code-band/README.md).
 - `.claude-plugin/marketplace.json` — a Claude Code plugin marketplace
   with four plugins: the skill, and the read guard, the failure-loop
@@ -132,7 +133,8 @@ want it:
 
 The [cost band](hooks/claude-code-band/README.md) is a third, optional
 plugin: a line above the prompt with what the task costs and how many of
-its file reads repeated an earlier read or followed an edit.
+its file reads repeated an earlier read or followed an edit, with a line
+under it for each subagent the task started.
 
 ```text
 /plugin install token-efficient-work-band@token-efficient-work
