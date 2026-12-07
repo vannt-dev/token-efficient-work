@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/vannt-dev/token-efficient-work/compare/v0.9.0...v0.10.0) (2026-12-07)
+
+
+### Features
+
+* **band:** a cost line per subagent of the task ([#53](https://github.com/vannt-dev/token-efficient-work/issues/53)) ([be646fe](https://github.com/vannt-dev/token-efficient-work/commit/be646fe6639883661d6dfb56aae23ff011ebd42a))
+
 ## [0.9.0](https://github.com/vannt-dev/token-efficient-work/compare/v0.8.0...v0.9.0) (2026-11-24)
 
 
