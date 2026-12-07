@@ -1,3 +1,4 @@
+import type { AgentInfo } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
 const BAND = {
@@ -57,6 +58,86 @@ test('the band counts a repeated read and a read after an edit', async ($, on) =
   )
   await ui.press({ key: 'hide' })
   expect((await ui.find({ type: 'Text' }))?.text).toBe('engine')
+  await ui.unmount()
+})
+
+const agent = (over: Partial<AgentInfo>): AgentInfo => ({
+  id: 'agent',
+  tokenCount: 0,
+  description: 'task',
+  type: 'general-purpose',
+  status: 'running',
+  kind: 'local_agent',
+  taskStatus: 'running',
+  label: 'task',
+  startTime: 0,
+  cwd: '/',
+  tokenSamples: [],
+  hasRow: true,
+  ...over,
+})
+
+test('the band shows a line per subagent of the task, and none without them', async ($, on) => {
+  mock.clock(on)
+  mock.store(on)
+  let agents: AgentInfo[] = [
+    agent({ id: 'old', description: 'earlier task', status: 'completed', taskStatus: 'completed', tokenCount: 9 }),
+  ]
+  on('command.register', () => ({ value: { command: 'tew-band' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.usage', () => usage(1))
+  on('agent.list', () => ({ value: agents }))
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>engine</Text>
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit({ text: 'look around' })
+  let ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect(await ui.findAll({ type: 'Text', text: /^↳/ })).toHaveLength(0)
+  await ui.unmount()
+
+  agents = [
+    ...agents,
+    agent({
+      id: 'a1',
+      type: 'Explore',
+      description: 'find the routes',
+      model: 'claude-haiku-4-5-20251001',
+      contextWindowSize: 200_000,
+      tokenCount: 12_000,
+      cost: { usd: 0.04 },
+      startTime: 2,
+    }),
+    agent({
+      id: 'a2',
+      description: 'review the diff',
+      model: 'claude-opus-5-5',
+      contextWindowSize: 1_000_000,
+      tokenCount: 310_000,
+      cost: { usd: 0.62 },
+      status: 'completed',
+      taskStatus: 'completed',
+      startTime: 1,
+    }),
+    agent({ id: 'mate', kind: 'in_process_teammate', type: 'teammate', tokenCount: 5 }),
+  ]
+  await $.session.measure({
+    context: { window: 200_000, tokens: 50_000, percent: 25 },
+    rateLimits: [],
+    cost: { usd: 1.5 },
+    changed: ['cost'],
+  })
+
+  ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  const rows = await ui.findAll({ type: 'Text', text: /^↳/ })
+  expect(rows.map(row => row.text)).toEqual([
+    '↳ Explore · find the routes · haiku-4-5 · ctx 12.0k (6%) · $0.04 · running',
+    '↳ general-purpose · review the diff · opus-5-5 · ctx 310.0k (31%) · $0.62 · done',
+  ])
   await ui.unmount()
 })
 
