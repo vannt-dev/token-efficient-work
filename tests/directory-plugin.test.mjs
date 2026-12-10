@@ -39,3 +39,26 @@ test('plugin/ holds only file types the directory accepts, and no download-and-r
     assert.ok(!/\|\s*(ba|z)?sh\b|\|\s*iex\b|Invoke-Expression/i.test(text), `${rel} download-and-run`);
   }
 });
+
+// Since December 2026 the directory refuses a version whose text holds install steps, shell or
+// download commands, package manager names, $VARIABLES, settings or agent file names, hook names or
+// web addresses. Links may stay only in the manifest's link fields (homepage, repository, url).
+test('plugin/ text holds nothing the directory policy refuses', () => {
+  const linkFields = new Set(['homepage', 'repository', 'url', 'documentationUrl', 'supportUrl']);
+  const refused = /\binstall|\b(npm|npx|pnpm|yarn|brew|pip|winget|choco|scoop|curl|wget)\b|https?:\/\/|www\.|\b[\w-]+\.(com|dev|io|org|ai|net|app)\b|\S+@\S+\.\w+|\$\{|\$[A-Z_]{2,}|\.mcp\.json|settings(\.local)?\.json|CLAUDE\.md|AGENTS\.md|\b(SessionStart|PreToolUse|PostToolUse|UserPromptSubmit)\b|--allowedTools|&#\d+;/i;
+  const strip = (value) => {
+    if (Array.isArray(value)) return value.map(strip);
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).filter(([key]) => !linkFields.has(key)).map(([key, v]) => [key, strip(v)]));
+    }
+    return value;
+  };
+  for (const file of files(join(root, 'plugin'))) {
+    const ext = extname(file).toLowerCase();
+    if (!['.md', '.txt', '.json', '.yaml', '.yml'].includes(ext)) continue;
+    const raw = readFileSync(file, 'utf8');
+    const text = ext === '.json' ? JSON.stringify(strip(JSON.parse(raw))) : raw;
+    const hit = text.match(refused);
+    assert.equal(hit, null, `${relative(root, file)}: "${hit?.[0]}"`);
+  }
+});
