@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.1](https://github.com/vannt-dev/token-efficient-work/compare/v0.10.0...v0.10.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **plugin:** cut the directory README to the skill's description ([#58](https://github.com/vannt-dev/token-efficient-work/issues/58)) ([4361a86](https://github.com/vannt-dev/token-efficient-work/commit/4361a86e2a681160616d1ed5f98b5dbd06fb4e13))
+* **plugin:** keep the directory copy free of install words and links ([#56](https://github.com/vannt-dev/token-efficient-work/issues/56)) ([e2c6816](https://github.com/vannt-dev/token-efficient-work/commit/e2c68167e0662c531fceb75e2100beea5db3242b))
+
 ## [0.10.0](https://github.com/vannt-dev/token-efficient-work/compare/v0.9.0...v0.10.0) (2026-12-07)
 
 
