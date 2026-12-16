@@ -5,6 +5,35 @@
 [![test-install](https://github.com/vannt-dev/token-efficient-work/actions/workflows/test-install.yml/badge.svg)](https://github.com/vannt-dev/token-efficient-work/actions/workflows/test-install.yml)
 ![Compatible with](https://img.shields.io/badge/compatible-Claude%20Code%20%7C%20Codex%20%7C%20Copilot%20CLI%20%7C%20Gemini%20CLI%20%7C%20Cursor%20%7C%20Aider-blue)
 
+**The problem.** A coding agent spends part of each task on work that
+adds nothing. It reads a whole file to change two lines, reads a file
+again right after an edit that worked, runs checks nobody asked for, and
+explains in a paragraph what the diff already shows. You pay for each of
+those tokens.
+
+**What tew does.** token-efficient-work (tew) is five rules, each aimed
+at one of those habits:
+
+| Rule | The problem it targets |
+|---|---|
+| 1. Locate before you read | Whole-file reads to find or change a few lines |
+| 2. A successful edit doesn't need a confirmation read | Reading a file again only to see an edit that already worked |
+| 3. Verify proportionally to what's at stake, not by reflex | Test and lint runs "just to be safe" on changes that cannot break anything |
+| 4. Reuse what you already established | Running the same search, or reading the same file, when nothing changed it |
+| 5. Match output length to the question | Long answers that restate the task, the plan or the diff |
+
+**Signs it is working.** You can count these:
+
+- fewer whole-file reads, and fewer reads right after an edit;
+- fewer repeated reads of the same file;
+- fewer tool calls per task, and short answers to short questions.
+
+[`scripts/read-report.mjs`](#measure-your-own-sessions) counts the
+first two in your Claude Code sessions. [EXAMPLES.md](EXAMPLES.md) shows
+each rule as a before/after on a task from [`evals/`](evals/).
+[EVIDENCE.md](EVIDENCE.md) has the measured runs: the rules saved tokens
+on Codex, and made no measurable difference on Claude Code with Opus 5.5.
+
 Five short rules that stop coding agents from spending tokens on
 redundant work: re-reading a file after a successful edit, reading a
 whole file for a two-line change, adding unrequested "just to be safe"
@@ -103,6 +132,11 @@ works alongside it.
   with four plugins: the skill, and the read guard, the failure-loop
   guard and the cost band as separate, optional plugins. See [Install in Claude Code](#install-in-claude-code-plugin).
 - `docs/index.html` — the landing page, served via GitHub Pages.
+- `.cursor/rules/token-efficient-work-skill.mdc` — the skill as a Cursor
+  rule, built from SKILL.md by `scripts/build-cursor-rules.mjs`. See
+  [Use the full skill in Cursor](#use-the-full-skill-in-cursor).
+- `EXAMPLES.md` — one before/after per rule, each from a task in
+  `evals/`.
 
 ## Install in Claude Code (plugin)
 
@@ -231,6 +265,20 @@ reported as `current`, `outdated` (an older rule block, a skill copy or
 Cursor rule that differs from the release, or an `.aider.conf.yml` that
 does not list `CONVENTIONS.md`) or `missing`; the exit code is 0 only
 when all are current, 1 otherwise.
+
+## Use the full skill in Cursor
+
+The project installer above gives Cursor a short rule that is always on:
+the five rules in about 70 words. To give Cursor the whole skill as
+well, copy this repository's `.cursor/` folder into the root of your
+project and commit it. Its `.cursor/rules/token-efficient-work-skill.mdc`
+is SKILL.md with Cursor's frontmatter: `alwaysApply: false` and no
+globs, so Cursor shows the agent the skill's description and the agent
+loads the rule when it fits the task.
+
+The two work together: the short rule is always on, and the full skill
+is pulled in when it is relevant. They have different file names, so
+running the project installer again leaves the copied skill alone.
 
 ## Does this actually save tokens?
 
@@ -382,6 +430,12 @@ its first line (the heading) and last line (the `<!-- /token-efficient-work -->`
 end marker), which the installers use to find and replace the block. Then
 re-run `install.sh` on each machine (or `git pull && bash install.sh`);
 existing rule blocks are updated in place.
+
+After a SKILL.md edit, rebuild the Cursor rule with
+`node scripts/build-cursor-rules.mjs`. CI runs
+`node scripts/build-cursor-rules.mjs --check` (in
+`tests/cursor-rules.test.mjs`) and fails while the committed rule
+differs from SKILL.md.
 
 Releases are made by merging the release pull request that
 release-please opens. It bumps the version everywhere it is written:
