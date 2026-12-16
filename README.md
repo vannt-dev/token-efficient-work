@@ -132,7 +132,7 @@ works alongside it.
   with four plugins: the skill, and the read guard, the failure-loop
   guard and the cost band as separate, optional plugins. See [Install in Claude Code](#install-in-claude-code-plugin).
 - `docs/index.html` — the landing page, served via GitHub Pages.
-- `.cursor/rules/token-efficient-work.mdc` — the skill as a Cursor
+- `.cursor/rules/token-efficient-work-skill.mdc` — the skill as a Cursor
   rule, built from SKILL.md by `scripts/build-cursor-rules.mjs`. See
   [Use the full skill in Cursor](#use-the-full-skill-in-cursor).
 - `EXAMPLES.md` — one before/after per rule, each from a task in
@@ -269,15 +269,16 @@ when all are current, 1 otherwise.
 ## Use the full skill in Cursor
 
 The project installer above gives Cursor a short rule that is always on:
-the five rules in about 70 words. To give Cursor the whole skill
-instead, copy this repository's `.cursor/` folder into the root of your
-project and commit it. Its `.cursor/rules/token-efficient-work.mdc` is
-SKILL.md with Cursor's frontmatter: `alwaysApply: false` and no globs,
-so Cursor shows the agent the skill's description and the agent loads
-the rule when it fits the task.
+the five rules in about 70 words. To give Cursor the whole skill as
+well, copy this repository's `.cursor/` folder into the root of your
+project and commit it. Its `.cursor/rules/token-efficient-work-skill.mdc`
+is SKILL.md with Cursor's frontmatter: `alwaysApply: false` and no
+globs, so Cursor shows the agent the skill's description and the agent
+loads the rule when it fits the task.
 
-Pick one of the two. They use the same file name, so a later run of the
-project installer replaces the copied rule with its short one.
+The two work together: the short rule is always on, and the full skill
+is pulled in when it is relevant. They have different file names, so
+running the project installer again leaves the copied skill alone.
 
 ## Does this actually save tokens?
 

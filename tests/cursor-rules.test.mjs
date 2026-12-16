@@ -6,9 +6,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { render } from '../scripts/build-cursor-rules.mjs';
+import { RULE_PATH, render } from '../scripts/build-cursor-rules.mjs';
 
-// .cursor/rules/token-efficient-work.mdc is generated from SKILL.md. These checks keep the
+// .cursor/rules/token-efficient-work-skill.mdc is generated from SKILL.md. These checks keep the
 // committed copy in step: a SKILL.md edit without a rebuild fails the --check run below.
 const root = fileURLToPath(new URL('..', import.meta.url));
 const script = join(root, 'scripts', 'build-cursor-rules.mjs');
@@ -44,7 +44,7 @@ test('render refuses a SKILL.md without frontmatter or description', () => {
 test('the committed rule matches SKILL.md (--check passes)', () => {
   const result = run('--check');
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(read('.cursor', 'rules', 'token-efficient-work.mdc'), render(skill));
+  assert.equal(read('.cursor', 'rules', 'token-efficient-work-skill.mdc'), render(skill));
 });
 
 test('--check fails after a SKILL.md edit that was not rebuilt, and a build fixes it', () => {
@@ -76,4 +76,9 @@ test('--check fails when the rule file is missing', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the full-skill rule does not take the file name the project installer writes', () => {
+  assert.notEqual(RULE_PATH.at(-1), 'token-efficient-work.mdc');
+  assert.match(readFileSync(join(root, 'install-project.sh'), 'utf8'), /\.cursor\/rules\/token-efficient-work\.mdc/);
 });

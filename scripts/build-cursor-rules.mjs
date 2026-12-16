@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Write the Cursor rule .cursor/rules/token-efficient-work.mdc from the skill's SKILL.md, so
+// Write the Cursor rule .cursor/rules/token-efficient-work-skill.mdc from the skill's SKILL.md, so
 // Cursor users get the same text as every other agent.
 //
 //   node scripts/build-cursor-rules.mjs            write the rule file
@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const SKILL_PATH = ['skills', 'token-efficient-work', 'SKILL.md'];
-export const RULE_PATH = ['.cursor', 'rules', 'token-efficient-work.mdc'];
+export const RULE_PATH = ['.cursor', 'rules', 'token-efficient-work-skill.mdc'];
 
 const NOTE =
   '<!-- Generated from skills/token-efficient-work/SKILL.md by scripts/build-cursor-rules.mjs.' +
