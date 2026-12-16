@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/vannt-dev/token-efficient-work/compare/v0.10.1...v0.11.0) (2026-12-16)
+
+
+### Features
+
+* **cursor:** build the Cursor rule from SKILL.md, add examples and a README opener ([#60](https://github.com/vannt-dev/token-efficient-work/issues/60)) ([d9a5828](https://github.com/vannt-dev/token-efficient-work/commit/d9a58284830b70a35c9c58d940317dd64e6d02c7))
+
 ## [0.10.1](https://github.com/vannt-dev/token-efficient-work/compare/v0.10.0...v0.10.1) (2026-12-11)
 
 
