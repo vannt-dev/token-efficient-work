@@ -140,6 +140,11 @@ works alongside it.
 
 ## Install in Claude Code (plugin)
 
+The skill is also listed in the Claude plugin directory as
+[**Token Efficient Work**](https://claude.ai/customize/plugins/id/61a1bc02-5e94-42c7-bb86-c295c0fd282d%40anthropic-plugin-directory?via=directory):
+open that page to install it in Claude Code, Cowork or the Claude apps. The directory copy is the
+skill only; the read guard and the other hooks below come from this repository's marketplace.
+
 No clone and no script — inside Claude Code:
 
 ```text
