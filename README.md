@@ -124,6 +124,10 @@ works alongside it.
   Code hook that tells the agent to stop retrying when the same shell
   command has failed 3 times with no edit in between. Not installed by the scripts
   above; see [hooks/claude-code-fail-loop/README.md](hooks/claude-code-fail-loop/README.md).
+- `hooks/codex-cost-line/codex-cost-line.mjs` — an opt-in Codex hook
+  that shows one line after each turn with its tokens, requests and
+  estimated cost, and the session's. Not installed by the scripts above;
+  see [hooks/codex-cost-line/README.md](hooks/codex-cost-line/README.md).
 - `hooks/claude-code-band/` — an opt-in Claude Code band above the
   prompt with the task's cost, tokens, repeated reads and a line per
   subagent; see
@@ -355,6 +359,15 @@ so read it as where the cost sits, not as a saving. `--project`,
 If the source-code line is large, the opt-in
 [read guard](hooks/claude-code/README.md) turns rule 1 into a gate for
 Claude Code.
+
+The report does not read Codex sessions. For Codex, the opt-in
+[cost line](hooks/codex-cost-line/README.md) shows the tokens of each turn
+and of the session as you work, and keeps the counts per model request in
+a local file:
+
+```text
+tew · turn ~$0.04 · 52.1k in (45.0k cached) · 1.5k out · 5 requests · session ~$0.31 · 410.2k in · 9.8k out
+```
 
 ## Learn the commands that work
 
