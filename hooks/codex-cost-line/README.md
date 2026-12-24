@@ -22,8 +22,8 @@ It is not installed by `install.sh`, `install-project.sh` or any plugin of this 
 
 ## Turn it on
 
-Requires Node.js 18 or newer on `PATH`, and Codex CLI 0.164 or newer (the first release with the
-`PostModelRequest` hook).
+Requires Node.js 18 or newer on `PATH`, and a Codex CLI with the `PostModelRequest` hook. That hook
+first appears in the source of Codex 0.164; the line was checked on 0.172.
 
 1. Copy the script, from a clone of this repo:
 
@@ -120,8 +120,8 @@ or the whole folder, at any time. `TEW_CODEX_COST_DIR` moves the folder.
   each time, and about a quarter of a second on Windows, where Codex starts PowerShell first. In
   the background (`"async": true`) the last request of a turn could be missing from its line, so
   leave that off.
-- The line shows in the interactive Codex CLI (checked on 0.172). `codex exec` runs the hook and
-  keeps the record, but does not print what hooks say.
+- The line shows in the interactive Codex CLI. `codex exec` prints the status of every hook run, so
+  a few short lines per model request, but not what the hook says.
 - Codex runs no hooks for the short request that names a new thread, so that one is not counted.
 - It reports what the provider reported. A custom model provider that sends no usage shows up as
   requests without a token count.

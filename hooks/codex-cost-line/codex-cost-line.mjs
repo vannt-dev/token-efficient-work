@@ -8,7 +8,7 @@
 //
 // The event and its fields: https://learn.chatgpt.com/docs/hooks#premodelrequest-and-postmodelrequest
 // The counts inside token_usage: codex-rs/hooks/schema/generated/model-request.command.input.schema.json
-// in github.com/openai/codex (first released in Codex 0.164).
+// in github.com/openai/codex (since Codex 0.164).
 //
 // It only reports: bad input, no session id or a file it cannot write mean it stays quiet. It
 // never blocks, stops or continues a turn, and always exits 0.
