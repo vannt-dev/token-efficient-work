@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.12.0](https://github.com/vannt-dev/token-efficient-work/compare/v0.11.0...v0.12.0) (2026-12-24)
+
+
+### Features
+
+* **codex:** opt-in line with the tokens and cost of each turn ([#64](https://github.com/vannt-dev/token-efficient-work/issues/64)) ([4d00065](https://github.com/vannt-dev/token-efficient-work/commit/4d0006566167dd95da4a9d25a5334c60a84741d2))
+
+
+### Documentation
+
+* link the Claude plugin directory listing ([#62](https://github.com/vannt-dev/token-efficient-work/issues/62)) ([741d7d3](https://github.com/vannt-dev/token-efficient-work/commit/741d7d3c8c6806252dce68656665e8da95640884))
+
 ## [0.11.0](https://github.com/vannt-dev/token-efficient-work/compare/v0.10.1...v0.11.0) (2026-12-16)
 
 
